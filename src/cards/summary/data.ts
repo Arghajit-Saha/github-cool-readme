@@ -1,8 +1,7 @@
 // The summary card's numbers: what you did in the last 12 months and all time, the stars your
 // repos earned, and the share of days you were active.
-import type { Counted } from '../../compute.ts';
+import { sumWindows, type Counted } from '../../compute.ts';
 import type { Config } from '../../config.ts';
-import type { ContributionWindow } from '../../types.ts';
 
 export type CountKey = 'commits' | 'pullRequests' | 'reviews' | 'issues';
 
@@ -22,27 +21,10 @@ const ROW_LABELS: Record<CountKey, string> = {
   issues: 'Issues',
 };
 
-const FIELDS = ['commits', 'pullRequests', 'reviews', 'issues'] as const;
-
-export function summaryData({ snapshot, config, included, filtering }: Counted): SummaryModel {
-  // Summary: both columns from the contributions API, only the time window differs.
-  const counts = (windows: ContributionWindow[]) => {
-    const sums: Record<CountKey, number> = { commits: 0, pullRequests: 0, reviews: 0, issues: 0 };
-    for (const w of windows) {
-      const listed = { commits: 0, pullRequests: 0, reviews: 0, issues: 0 };
-      for (const [key, c] of Object.entries(w.byRepo)) {
-        for (const f of FIELDS) listed[f] += c[f];
-        if (!included(key)) continue;
-        for (const f of FIELDS) sums[f] += c[f];
-      }
-      // GitHub lists at most 100 repos per type and window; the rest only shows in the totals.
-      // That rest can be counted only when nothing is filtered out.
-      if (!filtering) for (const f of FIELDS) sums[f] += Math.max(0, w.totals[f] - listed[f]);
-    }
-    return sums;
-  };
-  const last12 = counts([snapshot.last12Months]);
-  const all = counts(snapshot.allTime);
+export function summaryData(counted: Counted): SummaryModel {
+  const { snapshot, config, included } = counted;
+  const last12 = sumWindows([snapshot.last12Months], counted);
+  const all = sumWindows(snapshot.allTime, counted);
   const activeDays = snapshot.calendar.filter((d) => d.count > 0).length;
   const totalDays = snapshot.calendar.length;
 

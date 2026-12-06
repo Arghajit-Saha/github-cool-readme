@@ -1,6 +1,6 @@
 import type { Config } from '../../config.ts';
 import { DAY_NAMES, weekdayFacts, type WeekdayItem } from './data.ts';
-import { CONTENT_TOP, PAD, SMALL, WIDTH, card, fadeIn, headerText, truncate, type Theme } from '../../render/classic.ts';
+import { CONTENT_TOP, PAD, SMALL, WIDTH, card, fadeIn, headerText, roundedBar, truncate, type Theme } from '../../render/classic.ts';
 import { esc, formatNumber } from '../../text.ts';
 
 // The bars on the left, three numbers about them on the right, one under the other.
@@ -15,14 +15,6 @@ const STATS_X = PAD + BARS_WIDTH + 18;
 // baseline (34px down).
 const STAT_ROW = 46;
 const STAT_TOP = Math.round((2 * BASELINE - MAX_BAR) / 2 - (2 + 2 * STAT_ROW + 34) / 2);
-
-/** A bar with rounded top corners, standing on the baseline. */
-function bar(x: number, height: number): string {
-  const top = BASELINE - height;
-  const r = Math.min(4, height, BAR_WIDTH / 2);
-  const right = x + BAR_WIDTH;
-  return `M${x} ${BASELINE}V${top + r}Q${x} ${top} ${x + r} ${top}H${right - r}Q${right} ${top} ${right} ${top + r}V${BASELINE}Z`;
-}
 
 export function renderWeekly(days: WeekdayItem[], theme: Theme, config: Config): string {
   const title = config.cards.weekly.title;
@@ -49,7 +41,7 @@ export function renderWeekly(days: WeekdayItem[], theme: Theme, config: Config):
       const height = d.count ? Math.max(2, (d.count / max) * MAX_BAR) : 0;
       const delay = animate ? ` style="animation-delay: ${200 + i * 60}ms"` : '';
       return (
-        (height ? `<path class="rise"${delay} d="${bar(x, height)}" fill="${shade(d.count)}"/>` : '') +
+        (height ? `<path class="rise"${delay} d="${roundedBar(x, BASELINE, height, BAR_WIDTH)}" fill="${shade(d.count)}"/>` : '') +
         `<text x="${cx}" y="${DAY_Y}" text-anchor="middle" class="small secondary">${esc(d.day)}</text>`
       );
     })

@@ -67,18 +67,17 @@ const SHAPE: Shape = {
   cards: Object.fromEntries(CARD_DEFS.map((c) => [c.name, c.shape])),
 };
 
-/** Settings that are a mapping of their own (repo weights, facts): one in the file replaces the default, not added to it. */
-const WHOLE = new Set(CARD_DEFS.flatMap((c) => Object.entries(c.shape).filter(([, t]) => t === 'weights' || t === 'strings').map(([k]) => k)));
-
-function merge<T>(base: T, override: unknown): T {
+function merge<T>(base: T, override: unknown, shape?: Shape): T {
   if (typeof override !== 'object' || override === null) return base;
   const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const [key, v] of Object.entries(override)) {
     const b = out[key];
+    const sub = shape?.[key];
+    const whole = sub === 'weights' || sub === 'strings';
     out[key] =
       typeof b === 'object' && b !== null && !Array.isArray(b) && typeof v === 'object' && v !== null && !Array.isArray(v)
-        && !WHOLE.has(key)
-        ? merge(b, v)
+        && !whole
+        ? merge(b, v, typeof sub === 'object' ? sub : undefined)
         : v;
   }
   return out as T;
@@ -107,7 +106,7 @@ export function parseConfig(text: string): Config {
   }
 
   check(raw, SHAPE, '');
-  const config = merge(DEFAULT_CONFIG, raw);
+  const config = merge(DEFAULT_CONFIG, raw, SHAPE);
   if (!(STYLES as readonly string[]).includes(config.look.style)) {
     throw new ConfigError(`"look.style" must be ${STYLES.map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1')}`);
   }

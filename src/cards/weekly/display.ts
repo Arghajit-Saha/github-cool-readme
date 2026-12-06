@@ -8,7 +8,7 @@ import { formatNumber } from '../../text.ts';
 import { textCells, textWidth } from '../../display/font.ts';
 import { H, PITCH, W, frame, keyframes, path, type Cell, type Style } from '../../display/dmd.ts';
 import { fit, titleLine } from '../../display/text.ts';
-import { HOLD, slideshow, type Item } from '../../display/slides.ts';
+import { slideshow, spotlightEdgeFrames, type Item } from '../../display/slides.ts';
 
 const SLOT = 12; // columns per day
 const BAR_COLS = 8;
@@ -27,31 +27,10 @@ const PEAK_UP = 0.12;
 const PEAK_HOLD = 0.35;
 const PEAK_DOWN = 0.3;
 const DIMMED = 0.3; // the bars a fact isn't about
-const COL_STEP = 0.012; // seconds the light takes to move one dot column
-
 /** The columns a run of days covers: from the first's left edge to the last's right one. */
 type Span = [left: number, right: number];
 const leftOf = (k: number) => Math.round(4 + k * SLOT + SLOT / 2 - BAR_COLS / 2);
 const spanOf = (bars: number[]): Span => [leftOf(Math.min(...bars)), leftOf(Math.max(...bars)) + BAR_COLS];
-
-/**
- * One edge of the light, over the facts' loop: as a fact comes in, it moves a dot column at a time
- * from where the last fact had it to where this one does, the two edges arriving together. Before the
- * first fact, the last: the loop goes round.
- */
-function edgeFrames(spans: Span[], edge: 0 | 1): { t: number; css: string; ease?: string }[] {
-  const x = (col: number) => `transform: translateX(${col * PITCH}px);`;
-  const frames: { t: number; css: string; ease?: string }[] = [];
-  spans.forEach((to, i) => {
-    const from = spans[(i + spans.length - 1) % spans.length];
-    const moves = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]));
-    const cols = Math.abs(to[edge] - from[edge]);
-    frames.push({ t: i * HOLD, css: x(from[edge]), ease: cols ? `steps(${cols})` : undefined });
-    frames.push({ t: i * HOLD + moves * COL_STEP, css: x(to[edge]) });
-  });
-  frames.push({ t: spans.length * HOLD, css: x(spans[spans.length - 1][edge]) });
-  return frames;
-}
 
 export function renderDisplayWeekly(days: WeekdayItem[], title: string | null, style: Style): string {
   const { look } = style;
@@ -146,7 +125,7 @@ export function renderDisplayWeekly(days: WeekdayItem[], title: string | null, s
     `<rect class="wl0" x="0" y="0" width="${W}" height="${H}" fill="#fff"/>` +
     `<rect class="wl1" x="0" y="0" width="${W}" height="${H}" fill="#000" transform="translate(${W} 0)"/></mask>`;
   for (const edge of [0, 1] as const) {
-    css += `\n  .wl${edge} { animation: wl${edge} ${loop}s ${factsAt}s infinite; }` + keyframes(`wl${edge}`, loop, edgeFrames(spans, edge));
+    css += `\n  .wl${edge} { animation: wl${edge} ${loop}s ${factsAt}s infinite; }` + keyframes(`wl${edge}`, loop, spotlightEdgeFrames(spans, edge));
   }
 
   // The facts show once the bars are up.

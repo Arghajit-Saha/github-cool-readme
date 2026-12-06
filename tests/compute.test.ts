@@ -216,3 +216,73 @@ describe('notable contributions', () => {
     expect(m.notes).toEqual(['cards.contributions.pin: "nobody/nothing" matched no repository you contributed to']);
   });
 });
+
+describe('yearly activity', () => {
+  it('sums each calendar year in order, respecting count settings', () => {
+    const m = compute(fixture(), config());
+    expect(m.years.items.map((y) => [y.year, y.total])).toEqual([
+      ['2018', 2],
+      ['2019', 1],
+      ['2020', 91],
+      ['2024', 101],
+      ['2025', 11],
+      ['2026', 156],
+    ]);
+    expect(m.years.best).toMatchObject({ year: '2026', total: 156 });
+    expect(m.years.latest).toMatchObject({ year: '2026', total: 156 });
+    expect(m.years.totalAllTime).toBe(362);
+
+    const noPrivate = compute(fixture(), config((c) => (c.count.private = false)));
+    expect(noPrivate.years.items.find((y) => y.year === '2026')?.total).toBe(3);
+  });
+
+  it('keeps only the latest count years while preserving totalAllTime', () => {
+    const m = compute(fixture(), config((c) => (c.cards.years.count = 2)));
+    expect(m.years.items.map((y) => y.year)).toEqual(['2025', '2026']);
+    expect(m.years.totalAllTime).toBe(362);
+  });
+});
+
+describe('activity mix', () => {
+  it('computes shares for the last 12 months or all time', () => {
+    const year = compute(fixture(), config());
+    expect(year.activity.period).toBe('year');
+    expect(year.activity.total).toBe(167);
+    expect(year.activity.items.map((i) => [i.key, i.count])).toEqual([
+      ['commits', 160],
+      ['pullRequests', 5],
+      ['reviews', 1],
+      ['issues', 1],
+    ]);
+
+    const all = compute(fixture(), config((c) => (c.cards.activity.period = 'all')));
+    expect(all.activity.total).toBe(362);
+    expect(all.activity.items[0].count).toBe(350);
+  });
+});
+
+describe('active projects', () => {
+  it('lists public repos by contributions and never shows private repos', () => {
+    const m = compute(fixture(), config());
+    expect(m.projects.map((p) => [p.name, p.total])).toEqual([
+      ['game', 11],
+      ['acme/site', 1],
+      ['big/project', 1],
+      ['mid/project', 1],
+    ]);
+  });
+
+  it('respects period, count.orgs, hide and count', () => {
+    const all = compute(fixture(), config((c) => {
+      c.cards.projects.period = 'all';
+      c.count.orgs = false;
+      c.cards.projects.hide = ['tiny/project'];
+    }));
+    expect(all.projects.map((p) => [p.name, p.total])).toEqual([
+      ['game', 102],
+      ['old/archive', 2],
+      ['big/project', 1],
+      ['mid/project', 1],
+    ]);
+  });
+});

@@ -32,6 +32,9 @@ card_picture() { # card_picture card
     about) picture about "$WIDTH" "About" ;;
     repos) picture repos "$WIDTH" "Top repos" ;;
     downloads) picture downloads "$WIDTH" "Most downloaded" ;;
+    years) picture years "$WIDTH" "Yearly activity" ;;
+    activity) picture activity "$WIDTH" "Activity mix" ;;
+    projects) picture projects "$WIDTH" "Active projects" ;;
   esac
 }
 block="$(mktemp)"

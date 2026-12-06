@@ -196,6 +196,21 @@ describe('cards', () => {
     expect(files['contributions-light.svg']).toContain('No contributions to other projects yet');
     const quiet = renderAll(compute({ ...fixture(), calendar: [] }, c), c);
     expect(quiet['weekly-light.svg']).toContain('No contributions in the last 12 months');
+    const allCards = { ...c, show: [...CARDS] };
+    const empty = renderAll(compute({ ...fixture(), allTime: [], last12Months: { ...fixture().last12Months, totals: { commits: 0, pullRequests: 0, reviews: 0, issues: 0 }, byRepo: {} } }, allCards), allCards);
+    expect(empty['years-light.svg']).toContain('No contributions yet');
+    expect(empty['activity-light.svg']).toContain('No activity yet');
+    expect(empty['projects-light.svg']).toContain('No active public projects yet');
+  });
+
+  it('renders titles and numbers for years, activity and projects', () => {
+    const files = render((c) => (c.show = ['years', 'activity', 'projects']));
+    expect(files['years-light.svg']).toContain('>YEARLY ACTIVITY<');
+    expect(files['years-light.svg']).toContain('>362<');
+    expect(files['activity-light.svg']).toContain('>ACTIVITY MIX<');
+    expect(files['activity-light.svg']).toContain('>LAST 12 MONTHS<');
+    expect(files['projects-light.svg']).toContain('>ACTIVE PROJECTS<');
+    expect(files['projects-light.svg']).toContain('>game<');
   });
 });
 

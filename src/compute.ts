@@ -3,7 +3,29 @@
 import { CARD_DEFS, type CardDefs } from './cards/index.ts';
 import type { Config } from './config.ts';
 import { repoKey } from './repos.ts';
-import type { Snapshot } from './types.ts';
+import type { ContributionWindow, RepoCounts, Snapshot } from './types.ts';
+
+const COUNT_FIELDS = ['commits', 'pullRequests', 'reviews', 'issues'] as const;
+
+/** Sum contribution windows, keeping only repos included by the count settings. */
+export function sumWindows(
+  windows: ContributionWindow[],
+  { included, filtering }: Pick<Counted, 'included' | 'filtering'>,
+): RepoCounts {
+  const sums: RepoCounts = { commits: 0, pullRequests: 0, reviews: 0, issues: 0 };
+  for (const w of windows) {
+    const listed: RepoCounts = { commits: 0, pullRequests: 0, reviews: 0, issues: 0 };
+    for (const [key, c] of Object.entries(w.byRepo)) {
+      for (const f of COUNT_FIELDS) listed[f] += c[f];
+      if (!included(key)) continue;
+      for (const f of COUNT_FIELDS) sums[f] += c[f];
+    }
+    // GitHub lists at most 100 repos per type and window; the rest only shows in the totals.
+    // That rest can be counted only when nothing is filtered out.
+    if (!filtering) for (const f of COUNT_FIELDS) sums[f] += Math.max(0, w.totals[f] - listed[f]);
+  }
+  return sums;
+}
 
 /** What every card's data is worked out from. */
 export interface Counted {

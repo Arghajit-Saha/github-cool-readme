@@ -13,10 +13,11 @@ describe('config', () => {
   });
 
   it('merges settings over the defaults', () => {
-    const c = parseConfig('count:\n  orgs: false\ncards:\n  languages:\n    repos:\n      big: 0.5\n');
+    const c = parseConfig('count:\n  orgs: false\ncards:\n  languages:\n    repos:\n      big: 0.5\n  repos:\n    count: 3\n');
     expect(c.count).toEqual({ private: true, orgs: false });
     expect(c.cards.languages.count).toBe(6);
     expect(c.cards.languages.repos).toEqual({ big: 0.5 });
+    expect(c.cards.repos).toEqual({ title: 'Top repos', count: 3, hide: [] });
     expect(c.look).toEqual(DEFAULT_CONFIG.look);
   });
 
@@ -53,6 +54,10 @@ describe('config', () => {
     expect(() => parseConfig('cards:\n  languages:\n    count: 7\n')).toThrow('"cards.languages.count" must be at most 6, "Other" included');
     expect(() => parseConfig('cards:\n  repos:\n    count: 7\n')).toThrow('"cards.repos.count" must be at most 6');
     expect(() => parseConfig('cards:\n  downloads:\n    count: 7\n')).toThrow('"cards.downloads.count" must be at most 6');
+    expect(() => parseConfig('cards:\n  years:\n    count: 8\n')).toThrow('"cards.years.count" must be at most 7');
+    expect(() => parseConfig('cards:\n  activity:\n    period: month\n')).toThrow('"cards.activity.period" must be "year" or "all"');
+    expect(() => parseConfig('cards:\n  projects:\n    count: 7\n')).toThrow('"cards.projects.count" must be at most 6');
+    expect(() => parseConfig('cards:\n  projects:\n    period: month\n')).toThrow('"cards.projects.period" must be "year" or "all"');
     expect(() => parseConfig('cards:\n  languages:\n    count: six\n')).toThrow('"cards.languages.count" must be a positive whole number');
     expect(() => parseConfig('cards:\n  languages:\n    repos:\n      a: -1\n')).toThrow('cards.languages.repos');
     expect(() => parseConfig('look:\n  style: fancy\n')).toThrow('"look.style" must be "classic", "oled", "dotmatrix" or "floating"');

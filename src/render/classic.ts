@@ -180,3 +180,11 @@ export function fadeIn(x: number, y: number, index: number, content: string, con
   const delay = config.look.animations ? ` style="animation-delay: ${200 + index * step}ms"` : '';
   return `<g transform="translate(${x} ${y})"><g class="fade"${delay}>${content}</g></g>`;
 }
+
+/** A vertical bar with rounded top corners, standing on `baseline`. */
+export function roundedBar(x: number, baseline: number, height: number, width: number): string {
+  const top = baseline - height;
+  const r = Math.min(4, height, width / 2);
+  const right = x + width;
+  return `M${x} ${baseline}V${top + r}Q${x} ${top} ${x + r} ${top}H${right - r}Q${right} ${top} ${right} ${top + r}V${baseline}Z`;
+}

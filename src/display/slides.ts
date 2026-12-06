@@ -218,3 +218,48 @@ export function slideshow(
     total,
   };
 }
+
+/** A horizontal progress bar that animates its width to each slide's percentage in turn. */
+export function shareBar(
+  id: string,
+  percents: number[],
+  box: Region,
+  total: number,
+  style: Style,
+): { defs: string; css: string; markup: string } {
+  const { look } = style;
+  const bar: Cell[] = [];
+  for (let r = box.row; r < box.row + box.rows; r++) for (let c = box.col; c < box.col + box.cols; c++) bar.push([c, r]);
+  const widths = percents.map((p) => Math.max(1, Math.round((p / 100) * box.cols)));
+  const frames: { t: number; css: string; ease?: string }[] = [];
+  widths.forEach((w, i) => {
+    const prev = i === 0 ? 0 : widths[i - 1];
+    frames.push({ t: i * HOLD, css: `transform: scaleX(${prev / box.cols});`, ease: `steps(${Math.max(1, Math.abs(w - prev))})` });
+    frames.push({ t: i * HOLD + ENTER, css: `transform: scaleX(${w / box.cols});` });
+  });
+  frames.push({ t: total, css: `transform: scaleX(${widths.at(-1)! / box.cols});` });
+  const rest = `translate(${px(box.col)} 0) scale(${widths[0] / box.cols} 1) translate(-${px(box.col)} 0)`;
+  const defs = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><rect class="${id}" x="${px(box.col)}" y="0" width="${px(box.cols)}" height="${height}" fill="#fff" transform="${rest}"/></mask>`;
+  const css = `\n  .${id} { transform-box: fill-box; transform-origin: left; animation: ${id} ${total}s infinite; }` + keyframes(id, total, frames);
+  const markup = path(style, bar, look.accent, 'fill-opacity="0.22"') + `<g mask="url(#${id})">${path(style, bar, look.accent)}</g>`;
+  return { defs, css, markup };
+}
+
+/** Keyframes for one edge of a bar spotlight moving between spans `[left, right]` in dot columns. */
+export function spotlightEdgeFrames(
+  spans: [number, number][],
+  edge: 0 | 1,
+  colStep = 0.012,
+): { t: number; css: string; ease?: string }[] {
+  const x = (col: number) => `transform: translateX(${col * PITCH}px);`;
+  const frames: { t: number; css: string; ease?: string }[] = [];
+  spans.forEach((to, i) => {
+    const from = spans[(i + spans.length - 1) % spans.length];
+    const moves = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]));
+    const cols = Math.abs(to[edge] - from[edge]);
+    frames.push({ t: i * HOLD, css: x(from[edge]), ease: cols ? `steps(${cols})` : undefined });
+    frames.push({ t: i * HOLD + moves * colStep, css: x(to[edge]) });
+  });
+  frames.push({ t: spans.length * HOLD, css: x(spans[spans.length - 1][edge]) });
+  return frames;
+}

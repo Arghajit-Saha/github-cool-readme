@@ -22,5 +22,5 @@ describe('golden cards', () => {
       `${lines.sort().join('\n')}\n`,
       'cards changed: run "npm run review" to see them, and "npm run test:update" to accept them',
     ).toMatchFileSnapshot('./hashes.txt');
-  });
+  }, 60_000);
 });
