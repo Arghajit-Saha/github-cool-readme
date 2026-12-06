@@ -22,6 +22,8 @@ export interface Theme {
   highlight: string;
   /** Words marked *like this* in the about card's text. */
   emphasis: string;
+  /** Optional multi-color spectrum for cards with several series or items. */
+  series?: string[];
   /** A neon glow around everything drawn, this blurry (an SVG blur's deviation); none if unset. */
   glow?: number;
 }
@@ -76,6 +78,8 @@ export interface Shades {
   unlit: number;
   /** A second colour for text, on the panel and on a light page; otherwise text is lit like the rest. */
   text?: { bright: string; dark: string };
+  /** Multi-color LED spectrum, on a dark panel and on a light page. */
+  series?: { bright: string[]; dark: string[] };
 }
 
 export interface Colour {
@@ -148,6 +152,27 @@ export const PALETTE = {
     display: {
       bright: '#ff2a6d', shine: '#e8feff', panel: '#0b0614', dark: '#c4005a', deep: '#004d55', unlit: 0.1,
       text: { bright: '#05d9e8', dark: '#007c89' },
+    },
+  },
+  // Multicolor LED spectrum: crisp white-ice text with cyan, blue, violet, green, amber and coral accents.
+  aurora: {
+    classic: {
+      light: {
+        accent: '#0e8a9a', heat: ['#38bdf8', '#818cf8', '#a855f7', '#ec4899'], highlight: '#8250df', emphasis: '#0969da',
+        series: ['#0e8a9a', '#0969da', '#8250df', '#2da44e', '#e08a00', '#cf222e'],
+      },
+      dark: {
+        accent: '#22e3ff', heat: ['#0891b2', '#3b82f6', '#a855f7', '#ec4899'], highlight: '#c77dff', emphasis: '#22e3ff',
+        series: ['#22e3ff', '#4da3ff', '#c77dff', '#3dff74', '#ffab1a', '#ff5c7c'],
+      },
+    },
+    display: {
+      bright: '#22e3ff', shine: '#ffffff', panel: '#07090f', dark: '#0a7b8a', deep: '#054952', unlit: 0.08,
+      text: { bright: '#e2ecff', dark: '#1f2328' },
+      series: {
+        bright: ['#22e3ff', '#4da3ff', '#c77dff', '#3dff74', '#ffab1a', '#ff5c7c'],
+        dark: ['#0a7b8a', '#0969da', '#8250df', '#1a7f37', '#b35c00', '#cf222e'],
+      },
     },
   },
 } satisfies Record<string, Colour>;

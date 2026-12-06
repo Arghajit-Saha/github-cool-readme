@@ -286,3 +286,28 @@ describe('active projects', () => {
     ]);
   });
 });
+
+describe('hero and showcase', () => {
+  it('defaults hero name to user profile name and builds handle', () => {
+    const m = compute(fixture(), config((c) => {
+      c.cards.hero.subtitle = 'Systems & AI';
+      c.cards.hero.roles = ['C++17', 'TypeScript'];
+    }));
+    expect(m.hero).toEqual({ name: 'Octo', handle: '@octo', subtitle: 'Systems & AI', roles: ['C++17', 'TypeScript'], badge: null });
+  });
+
+  it('enriches public showcase repos with stars and language, hiding private repos', () => {
+    const m = compute(fixture(), config((c) => {
+      c.cards.showcase.repos = {
+        game: 'C · Python | Retro engine',
+        secret: 'Rust | Private project',
+        'acme/new': 'Go | Brand new repo',
+      };
+    }));
+    expect(m.showcase).toEqual([
+      { name: 'game', tags: 'C · Python', desc: 'Retro engine', stars: 120, language: { name: 'C', color: '#555555' } },
+      { name: 'secret', tags: 'Rust', desc: 'Private project', stars: null, language: null },
+      { name: 'acme/new', tags: 'Go', desc: 'Brand new repo', stars: null, language: null },
+    ]);
+  });
+});

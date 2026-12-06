@@ -35,6 +35,11 @@ card_picture() { # card_picture card
     years) picture years "$WIDTH" "Yearly activity" ;;
     activity) picture activity "$WIDTH" "Activity mix" ;;
     projects) picture projects "$WIDTH" "Active projects" ;;
+    hero) picture hero "$WIDTH" "Profile" ;;
+    showcase) picture showcase "$WIDTH" "Selected work" ;;
+    stack) picture stack "$WIDTH" "Tech stack" ;;
+    benchmarks) picture benchmarks "$WIDTH" "Benchmarks" ;;
+    contact) picture contact "$WIDTH" "Contact" ;;
   esac
 }
 block="$(mktemp)"

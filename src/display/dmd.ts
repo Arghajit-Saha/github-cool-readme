@@ -31,6 +31,8 @@ export interface Look {
   /** Unlit dots, shown faintly behind the lit ones. */
   unlit: string;
   unlitOpacity: number;
+  /** Multi-color spectrum when the palette has one. */
+  series?: string[];
 }
 
 /**
@@ -40,9 +42,11 @@ export interface Look {
 export function look(color: Color, mode: Mode, panel = true): Look {
   if (color !== 'github') {
     const d: Shades = PALETTE[color].display;
-    return !panel && mode === 'light'
-      ? { lit: d.text?.dark ?? d.dark, accent: d.dark, shine: d.deep, dim: 0.65, panel: null, unlit: d.dark, unlitOpacity: 0.1 }
-      : { lit: d.text?.bright ?? d.bright, accent: d.bright, shine: d.shine, dim: 0.55, panel: d.panel, unlit: d.bright, unlitOpacity: d.unlit };
+    const light = !panel && mode === 'light';
+    const series = d.series ? (light ? d.series.dark : d.series.bright) : undefined;
+    return light
+      ? { lit: d.text?.dark ?? d.dark, accent: d.dark, shine: d.deep, dim: 0.65, panel: null, unlit: d.dark, unlitOpacity: 0.1, ...(series ? { series } : {}) }
+      : { lit: d.text?.bright ?? d.bright, accent: d.bright, shine: d.shine, dim: 0.55, panel: d.panel, unlit: d.bright, unlitOpacity: d.unlit, ...(series ? { series } : {}) };
   }
   // github: GitHub's Primer colours, on a transparent background, per light or dark theme.
   const t = THEMES[mode];

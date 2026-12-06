@@ -107,8 +107,9 @@ export function renderDisplayYears(m: YearsModel, title: string | null, style: S
       { t: entry, css: `opacity: 0; ${posY(OVER)}` },
     ]);
 
-    bars.push(`<g mask="url(#yf${k})">${path(style, cells, look.accent)}</g>`);
-    peaks.push(path(style, peak, look.accent, `class="yp${k}" opacity="0"`));
+    const barColor = look.series ? look.series[k % look.series.length] : look.accent;
+    bars.push(`<g mask="url(#yf${k})">${path(style, cells, barColor)}</g>`);
+    peaks.push(path(style, peak, barColor, `class="yp${k}" opacity="0"`));
   });
 
   const spans = slides.map((sl) => spanOf(sl.bars));

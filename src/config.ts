@@ -64,7 +64,7 @@ const SHAPE: Shape = {
   show: 'string[]',
   count: { private: 'boolean', orgs: 'boolean' },
   look: { style: 'string', color: 'string', animations: 'boolean', background: 'string', border: 'boolean' },
-  cards: Object.fromEntries(CARD_DEFS.map((c) => [c.name, c.shape])),
+  cards: Object.fromEntries(CARD_DEFS.map((c) => [c.name, { ...c.shape, color: 'string?' }])),
 };
 
 function merge<T>(base: T, override: unknown, shape?: Shape): T {
@@ -119,7 +119,13 @@ export function parseConfig(text: string): Config {
     }
   }
   if (new Set(config.show).size !== config.show.length) throw new ConfigError('"show" names a card twice');
-  for (const c of CARD_DEFS) (c.check as ((s: unknown) => void) | undefined)?.(config.cards[c.name]);
+  for (const c of CARD_DEFS) {
+    const cardCfg = config.cards[c.name] as { color?: string | null };
+    if (cardCfg.color != null && !(COLORS as readonly string[]).includes(cardCfg.color)) {
+      throw new ConfigError(`"cards.${c.name}.color" must be ${COLORS.map((col) => `"${col}"`).join(', ').replace(/, ([^,]*)$/, ' or $1')}`);
+    }
+    (c.check as ((s: unknown) => void) | undefined)?.(cardCfg);
+  }
   if (old.length) markOld(config);
   return config;
 }

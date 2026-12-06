@@ -113,8 +113,9 @@ export function renderDisplayWeekly(days: WeekdayItem[], title: string | null, s
       { t: entry, css: `opacity: 0; ${y(OVER)}` },
     ]);
 
-    bars.push(`<g mask="url(#wf${k})">${path(style, cells, look.accent)}</g>`);
-    peaks.push(path(style, peak, look.accent, `class="wp${k}" opacity="0"`));
+    const barColor = look.series ? look.series[k % look.series.length] : look.accent;
+    bars.push(`<g mask="url(#wf${k})">${path(style, cells, barColor)}</g>`);
+    peaks.push(path(style, peak, barColor, `class="wp${k}" opacity="0"`));
   });
 
   // The light, over the facts: the bars drawn again, bright, through a window from its left edge (a

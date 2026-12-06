@@ -61,7 +61,9 @@ describe('config', () => {
     expect(() => parseConfig('cards:\n  languages:\n    count: six\n')).toThrow('"cards.languages.count" must be a positive whole number');
     expect(() => parseConfig('cards:\n  languages:\n    repos:\n      a: -1\n')).toThrow('cards.languages.repos');
     expect(() => parseConfig('look:\n  style: fancy\n')).toThrow('"look.style" must be "classic", "oled", "dotmatrix" or "floating"');
-    expect(() => parseConfig('look:\n  color: pink\n')).toThrow('"look.color" must be "github", "amber", "green", "purple", "cyan", "red", "blue" or "cyber"');
+    expect(() => parseConfig('look:\n  color: pink\n')).toThrow('"look.color" must be "github", "amber", "green", "purple", "cyan", "red", "blue", "cyber" or "aurora"');
+    expect(() => parseConfig('cards:\n  summary:\n    color: pink\n')).toThrow('"cards.summary.color" must be');
+    expect(parseConfig('cards:\n  summary:\n    color: cyan\n').cards.summary).toMatchObject({ color: 'cyan' });
     expect(() => parseConfig('look:\n  background: pink\n')).toThrow('"look.background" must be none or a colour like 030506');
     expect(() => parseConfig('look:\n  background: #030506\n')).toThrow('without #');
     expect(() => parseConfig('cards:\n  summary:\n    ring: octocat\n')).toThrow('"cards.summary.ring" must be "percent" or "github"');

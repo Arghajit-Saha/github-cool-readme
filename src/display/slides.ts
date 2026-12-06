@@ -65,13 +65,19 @@ export function slideshow(
   const pushRows = region.rows;
   const animated = slides.length > 1;
 
-  const draw = (item: Item, fill?: string) =>
+  const draw = (item: Item, slideAccent: string, fill?: string) =>
     'text' in item
-      ? path(style, textCells(item.text, item.col, item.row, item.scale ?? 1), fill ?? (item.accent ? look.accent : look.lit), item.dim ? `fill-opacity="${look.dim}"` : '')
+      ? path(
+          style,
+          textCells(item.text, item.col, item.row, item.scale ?? 1),
+          fill ?? (item.accent || (look.series && item.shine) ? slideAccent : look.lit),
+          item.dim ? `fill-opacity="${look.dim}"` : '',
+        )
       : path(style, item.cells, item.fill ?? fill ?? look.lit, item.opacity !== undefined ? `fill-opacity="${item.opacity}"` : item.dim ? `fill-opacity="${look.dim}"` : '');
 
   const markup = slides.map((items, i) => {
-    let content = items.map((it) => draw(it)).join('');
+    const slideAccent = look.series ? look.series[i % look.series.length] : look.accent;
+    let content = items.map((it) => draw(it, slideAccent)).join('');
     if (!animated) return `<g>${content}</g>`;
 
     const effect = effects[i % effects.length];
@@ -97,7 +103,7 @@ export function slideshow(
 
     // Shine: shining text drawn again in a brighter tint, seen through a band that sweeps across.
     const shining = items.filter((it) => 'text' in it && it.shine);
-    const shine = shining.length ? `<g mask="url(#${P}sh${i})">${shining.map((it) => draw(it, look.shine)).join('')}</g>` : '';
+    const shine = shining.length ? `<g mask="url(#${P}sh${i})">${shining.map((it) => draw(it, slideAccent, look.shine)).join('')}</g>` : '';
     if (shining.length) {
       // At rest (no animation) the band waits off the card.
       defs += `<mask id="${P}sh${i}" ${all}><rect class="${P}sh${i}" x="0" y="0" width="${px(5)}" height="${height}" fill="#fff" transform="translate(-${px(10)} 0)"/></mask>`;
@@ -126,7 +132,7 @@ export function slideshow(
       }
       const step = (ENTER * 1.6) / Math.max(1, chars.length);
       content =
-        items.filter((it) => !('text' in it)).map((it) => draw(it)).join('') +
+        items.filter((it) => !('text' in it)).map((it) => draw(it, slideAccent)).join('') +
         chars
           .map((ch, j) => {
             css += `\n  .${P}t${i}c${j} { animation: ${P}t${i}c${j} ${run}; }` + keyframes(`${P}t${i}c${j}`, total, [
@@ -136,7 +142,7 @@ export function slideshow(
               { t: total - 0.001, css: 'opacity: 1;', ease: 'steps(1, end)' },
               { t: total, css: 'opacity: 0;' },
             ]);
-            return path(style, ch.cells, ch.accent ? look.accent : look.lit, `class="${P}t${i}c${j}"${ch.dim ? ` fill-opacity="${look.dim}"` : ''}`);
+            return path(style, ch.cells, ch.accent ? slideAccent : look.lit, `class="${P}t${i}c${j}"${ch.dim ? ` fill-opacity="${look.dim}"` : ''}`);
           })
           .join('');
     }
@@ -241,7 +247,17 @@ export function shareBar(
   const rest = `translate(${px(box.col)} 0) scale(${widths[0] / box.cols} 1) translate(-${px(box.col)} 0)`;
   const defs = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><rect class="${id}" x="${px(box.col)}" y="0" width="${px(box.cols)}" height="${height}" fill="#fff" transform="${rest}"/></mask>`;
   const css = `\n  .${id} { transform-box: fill-box; transform-origin: left; animation: ${id} ${total}s infinite; }` + keyframes(id, total, frames);
-  const markup = path(style, bar, look.accent, 'fill-opacity="0.22"') + `<g mask="url(#${id})">${path(style, bar, look.accent)}</g>`;
+  const lit = look.series?.length
+    ? look.series
+        .map((fill, s) => {
+          const from = box.col + Math.floor((s * box.cols) / look.series!.length);
+          const to = box.col + Math.floor(((s + 1) * box.cols) / look.series!.length);
+          const seg = bar.filter(([c]) => c >= from && c < to);
+          return path(style, seg, fill);
+        })
+        .join('')
+    : path(style, bar, look.accent);
+  const markup = path(style, bar, look.accent, 'fill-opacity="0.22"') + `<g mask="url(#${id})">${lit}</g>`;
   return { defs, css, markup };
 }
 

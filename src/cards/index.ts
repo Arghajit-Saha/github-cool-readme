@@ -4,17 +4,25 @@
 // list of cards and its settings.
 import { about } from './about/index.ts';
 import { activity } from './activity/index.ts';
+import { benchmarks } from './benchmarks/index.ts';
+import { contact } from './contact/index.ts';
 import { contributions } from './contributions/index.ts';
 import { downloads } from './downloads/index.ts';
+import { hero } from './hero/index.ts';
 import { languages } from './languages/index.ts';
 import { projects } from './projects/index.ts';
 import { repos } from './repos/index.ts';
+import { showcase } from './showcase/index.ts';
+import { stack } from './stack/index.ts';
 import { streaks } from './streaks/index.ts';
 import { summary } from './summary/index.ts';
 import { weekly } from './weekly/index.ts';
 import { years } from './years/index.ts';
 
-export const CARD_DEFS = [summary, languages, contributions, weekly, streaks, about, repos, downloads, years, activity, projects] as const;
+export const CARD_DEFS = [
+  summary, languages, contributions, weekly, streaks, about, repos, downloads,
+  years, activity, projects, hero, showcase, stack, benchmarks, contact,
+] as const;
 
 export type CardDefs = (typeof CARD_DEFS)[number];
 /** Each card's settings, by its name: what's under cards: in the settings. */

@@ -31,6 +31,11 @@ function config(patch: (c: Config) => void): Config {
   const c = structuredClone(DEFAULT_CONFIG);
   c.show = [...CARDS];
   c.cards.about = structuredClone(ABOUT);
+  c.cards.hero = { title: null, name: '*Octo* Dev', subtitle: 'Systems & AI', roles: ['Go & Rust', 'TypeScript'], badge: 'Arch Linux' };
+  c.cards.showcase = { title: 'Selected work', repos: { game: 'C · Python | Retro engine' } };
+  c.cards.stack = { title: 'Tech stack', groups: { Systems: 'C++17, Rust', Web: 'TypeScript, React' } };
+  c.cards.benchmarks = { title: 'Benchmarks', headline: '*1,000+* solved', ratings: { LeetCode: '2020 · Knight', Codeforces: '1422 · Specialist' } };
+  c.cards.contact = { title: 'Contact', items: { GitHub: 'github.com/octo', Email: 'octo@example.com' } };
   patch(c);
   return c;
 }

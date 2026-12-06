@@ -212,6 +212,28 @@ describe('cards', () => {
     expect(files['projects-light.svg']).toContain('>ACTIVE PROJECTS<');
     expect(files['projects-light.svg']).toContain('>game<');
   });
+
+  it('renders hero, showcase, stack, benchmarks and contact cards with per-card colors and aurora', () => {
+    const files = render((c) => {
+      c.show = ['hero', 'showcase', 'stack', 'benchmarks', 'contact', 'weekly'];
+      c.look.style = 'floating';
+      c.look.color = 'aurora';
+      c.look.background = '#070c0d';
+      c.cards.hero = { title: null, name: '*Octo* Cat', subtitle: 'Systems', roles: ['Rust', 'TypeScript'], badge: 'Arch' };
+      c.cards.showcase = { title: 'Selected work', repos: { game: 'C | Retro engine' } };
+      c.cards.stack = { title: 'Tech stack', groups: { Systems: 'C++17, Rust' } };
+      c.cards.benchmarks = { title: 'Benchmarks', headline: '1,000+ solved', ratings: { LeetCode: '2020 · Knight' } };
+      c.cards.contact = { title: 'Contact', items: { Email: 'octo@example.com' } };
+      (c.cards.hero as { color?: string }).color = 'cyan';
+    });
+    expect(files['weekly-dark.svg']).toContain('#22e3ff');
+    expect(files['weekly-dark.svg']).toContain('#c77dff');
+    expect(files['hero-dark.svg']).toContain('Octo Cat');
+    expect(files['showcase-dark.svg']).toContain('Retro engine');
+    expect(files['stack-dark.svg']).toContain('C++17, Rust');
+    expect(files['benchmarks-dark.svg']).toContain('LeetCode: 2020 · Knight');
+    expect(files['contact-dark.svg']).toContain('octo@example.com');
+  });
 });
 
 describe('formatting', () => {
